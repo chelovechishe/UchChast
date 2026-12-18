@@ -1,0 +1,22 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Электронная учебная карточка студента</h1>
+    <p class="lead">Система управления данными абитуриентов и студентов Академии ТОП.</p>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <p>Вы вошли как <strong>@User.Identity.Name</strong>.</p>
+        <p><a class="btn btn-primary" asp-page="/Student/Index">Перейти к списку студентов</a></p>
+    }
+    else
+    {
+        <p>
+            <a class="btn btn-success" asp-page="/Apply">Подать заявку на поступление</a>
+            <a class="btn btn-outline-primary" asp-page="/Login">Войти для сотрудников</a>
+        </p>
+    }
+</div>

@@ -1,0 +1,76 @@
+﻿@page
+@model WebAPI.Pages.Student.ApplicantsModel
+@{
+    ViewData["Title"] = "Список абитуриентов";
+}
+
+<h1>Список абитуриентов</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form method="get" class="d-flex gap-2">
+        <select name="year" class="form-control" onchange="this.form.submit()">
+            <option value="">-- Все годы --</option>
+            @foreach (var y in Model.Years)
+            {
+                <option value="@y" selected="@(Model.SelectedYear == y)">@y</option>
+            }
+        </select>
+        <select name="sort" class="form-control" onchange="this.form.submit()">
+            <option value="asc" selected="@(Model.SortOrder == "asc")">А-Я</option>
+            <option value="desc" selected="@(Model.SortOrder == "desc")">Я-А</option>
+        </select>
+        <select name="groupFilter" class="form-control" onchange="this.form.submit()">
+            <option value="">-- Все группы --</option>
+            @foreach (var g in (SelectList)ViewData["GroupsList"])
+            {
+                <option value="@g.Value" selected="@(Model.SelectedGroupId?.ToString() == g.Value)">@g.Text</option>
+            }
+        </select>
+    </form>
+    <form method="post" asp-page-handler="ExportFis" style="display:inline;">
+        <button type="submit" class="btn btn-info">Выгрузить всех в ФИС (Excel)</button>
+    </form>
+    <a asp-page="Create" class="btn btn-success">Добавить нового абитуриента</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Фамилия</th>
+            <th>Имя</th>
+            <th>Отчество</th>
+            <th>Телефон</th>
+            <th>Группа</th>
+            <th>Дата договора</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Students.Any())
+        {
+            @foreach (var student in Model.Students)
+            {
+                <tr>
+                    <td>@student.Surname</td>
+                    <td>@student.Name</td>
+                    <td>@student.Patronymic</td>
+                    <td>@student.Phone</td>
+                    <td>@student.Group?.GroupName</td>
+                    <td>@(student.ContractDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                    <td>
+                        <a asp-page="./Details" asp-route-id="@student.Id" class="btn btn-sm btn-outline-secondary">Просмотр</a>
+                        <a asp-page="./Update" asp-route-id="@student.Id" class="btn btn-sm btn-primary">Изменить</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@student.Id" style="display:inline;"
+                              onsubmit="return confirm('Удалить @student.Surname @student.Name?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="7" class="text-center">Абитуриенты не найдены.</td></tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,28 @@
+﻿@page
+@model WebAPI.Pages.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <h2 class="text-center">Вход в систему</h2>
+        <form method="post">
+            <div class="form-group mb-3">
+                <label for="username">Логин</label>
+                <input type="text" class="form-control" id="username" name="Username"
+                       autocomplete="username" required />
+            </div>
+            <div class="form-group mb-3">
+                <label for="password">Пароль</label>
+                <input type="password" class="form-control" id="password" name="Password"
+                       autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Войти</button>
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger mt-3">@Model.ErrorMessage</div>
+            }
+        </form>
+    </div>
+</div>

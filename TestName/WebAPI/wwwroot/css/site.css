@@ -1,0 +1,157 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* =========================================
+   Стили для формы создания студента
+   (адаптировано из шаблона checkout-form)
+   ========================================= */
+
+.checkout-container {
+    max-width: 900px; /* Чуть шире, чем 700px, чтобы таблица склонений влезла */
+    margin: 30px auto;
+    font-family: sans-serif;
+}
+
+.checkout-form fieldset {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 25px;
+    background-color: #fff;
+}
+
+.checkout-form legend {
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding: 0 10px;
+    width: auto; /* Важно, чтобы legend не растягивался на всю ширину */
+    float: none;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    flex: 1;
+    margin-bottom: 15px;
+}
+
+    .form-group:only-child {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #333;
+    }
+
+/* Переопределяем стили Bootstrap для input внутри нашей формы */
+.checkout-form .form-group input,
+.checkout-form .form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    background-color: #fff;
+}
+
+    .checkout-form .form-group input:focus,
+    .checkout-form .form-group select:focus {
+        border-color: #1b6ec2;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(27, 110, 194, 0.25);
+    }
+
+/* Stack columns on mobile */
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+        margin-bottom: 0;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+}
+
+/* -- Billing Section Specific (используем для чекбокса) -- */
+.billing-checkbox {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* -- Submit Button -- */
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+    .submit-btn:hover {
+        background: #218838;
+    }
+
+.input-validation-error {
+    border: 2px solid #dc3545 !important;
+    background-color: #f8d7da !important;
+}
+
+.field-validation-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    display: block;
+    margin-top: 4px;
+}
+
+/* Кнопка "Отмена" должна выглядеть соразмерно */
+.checkout-container .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #fff;
+    background-color: #6c757d;
+    border: none;
+    transition: background 0.3s;
+}
+
+    .checkout-container .btn-secondary:hover {
+        background-color: #5a6268;
+    }

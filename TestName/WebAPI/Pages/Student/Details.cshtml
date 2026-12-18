@@ -1,0 +1,30 @@
+﻿@page
+@model WebAPI.Pages.Student.DetailsModel
+@{
+    ViewData["Title"] = "Просмотр студента";
+}
+
+<h1>@Model.Student.Surname @Model.Student.Name @Model.Student.Patronymic</h1>
+<dl class="row">
+    <dt class="col-sm-3">Дата рождения</dt>
+    <dd class="col-sm-9">@Model.Student.BirthDate.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Телефон</dt>
+    <dd class="col-sm-9">@Model.Student.Phone</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Student.Email</dd>
+    <dt class="col-sm-3">Группа</dt>
+    <dd class="col-sm-9">@Model.Student.Group?.GroupName</dd>
+    <dt class="col-sm-3">Специальность</dt>
+    <dd class="col-sm-9">@Model.Student.Group?.Speciality?.Name</dd>
+    <dt class="col-sm-3">СНИЛС</dt>
+    <dd class="col-sm-9">@Model.Student.Snils?.Number</dd>
+    <dt class="col-sm-3">Паспорт</dt>
+    <dd class="col-sm-9">@Model.Student.Passport?.Series @Model.Student.Passport?.Number</dd>
+    <dt class="col-sm-3">Адрес регистрации</dt>
+    <dd class="col-sm-9">@Model.Student.RegistrationAddress</dd>
+    <dt class="col-sm-3">Оплата</dt>
+    <dd class="col-sm-9">@Model.Student.PaymentMethod</dd>
+    <dt class="col-sm-3">Скидка</dt>
+    <dd class="col-sm-9">@Model.Student.DiscountPercent?.ToString("0.##")%</dd>
+</dl>
+<a asp-page="./Index" class="btn btn-secondary">Назад</a>

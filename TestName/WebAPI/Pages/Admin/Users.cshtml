@@ -1,0 +1,106 @@
+﻿@page
+@model WebAPI.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Пользователи";
+}
+
+<h1>Управление пользователями</h1>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">Пользователи</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddUser" class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <input asp-for="NewUsername" class="form-control" placeholder="Логин" required />
+                    </div>
+                    <div class="col-md-3">
+                        <input asp-for="NewPassword" type="password" class="form-control" placeholder="Пароль" required />
+                    </div>
+                    <div class="col-md-3">
+                        <select asp-for="NewRole" class="form-control">
+                            <option value="Operator">Оператор</option>
+                            <option value="Admin">Администратор</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Добавить</button>
+                    </div>
+                </form>
+                <table class="table table-sm">
+                    <thead><tr><th>Логин</th><th>Роль</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var u in Model.Users)
+                        {
+                            <tr>
+                                <td>@u.Username</td>
+                                <td>@(u.Role == "Admin" ? "Администратор" : "Оператор")</td>
+                                <!-- В таблице -->
+                                <td>
+                                    @if (u.Username != "admin")
+                                    {
+                                        <button type="button" class="btn btn-sm btn-primary" onclick="editUser(@u.Id, '@u.Username', '@u.Role')">Изменить</button>
+                                        <form method="post" asp-page-handler="DeleteUser" asp-route-id="@u.Id" class="d-inline" onsubmit="return confirm('Удалить?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <!-- Модальное окно -->
+                <div class="modal fade" id="editUserModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" asp-page-handler="EditUser">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Редактировать пользователя</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" asp-for="EditUserId" id="editUserId" />
+                                    <div class="mb-3">
+                                        <label>Логин</label>
+                                        <input asp-for="EditUsername" id="editUsername" class="form-control" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label>Новый пароль (оставьте пустым, чтобы не менять)</label>
+                                        <input asp-for="EditPassword" id="editPassword" type="password" class="form-control" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label>Роль</label>
+                                        <select asp-for="EditRole" id="editRole" class="form-control">
+                                            <option value="Operator">Оператор</option>
+                                            <option value="Admin">Администратор</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function editUser(id, username, role) {
+        document.getElementById('editUserId').value = id;
+        document.getElementById('editUsername').value = username;
+        document.getElementById('editRole').value = role;
+        document.getElementById('editPassword').value = '';
+        new bootstrap.Modal(document.getElementById('editUserModal')).show();
+    }
+</script>

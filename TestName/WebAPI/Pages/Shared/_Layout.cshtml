@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Учебная карточка</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container">
+                <a class="navbar-brand" asp-page="/Index">Академия ТОП</a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("Operator"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Requirements">Требования</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Applications">Заявки</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Student/Applicants">Абитуриенты</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Student/Index">Студенты</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Student/Create">Добавить студента</a></li>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Dictionaries">Справочники</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Users">Пользователи</a></li>
+                            }
+                            @if (User.IsInRole("Operator") || User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Academic">Учебный процесс</a></li>
+                            }
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">@User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form method="post" asp-page="/Login" asp-page-handler="Logout" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link text-dark">Выйти</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Login">Войти</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

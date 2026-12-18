@@ -1,0 +1,71 @@
+﻿@page
+@using Domain.Entities
+@model WebAPI.Pages.Admin.ApplicationDetailsModel
+@{
+    ViewData["Title"] = "Просмотр заявки";
+}
+
+<h1>Заявка №@Model.App.Id</h1>
+<p class="text-muted">Создана: @Model.App.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Статус</dt>
+    <dd class="col-sm-9">
+        @switch (Model.App.Status)
+        {
+            case ApplicationStatus.Pending:
+                <span class="badge bg-secondary">Новая</span>
+                break;
+            case ApplicationStatus.Approved:
+
+                <span class="badge bg-success">Принята</span>
+                break;
+            case ApplicationStatus.Rejected:
+
+                <span class="badge bg-danger">Отклонена</span>
+                break;
+        }
+        @if (!string.IsNullOrEmpty(Model.App.RejectReason))
+        {
+            <span class="text-danger"> — @Model.App.RejectReason</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Фамилия</dt>
+    <dd class="col-sm-9">@Model.App.Surname</dd>
+    <dt class="col-sm-3">Имя</dt>
+    <dd class="col-sm-9">@Model.App.Name</dd>
+    <dt class="col-sm-3">Отчество</dt>
+    <dd class="col-sm-9">@Model.App.Patronymic</dd>
+    <dt class="col-sm-3">Дата рождения</dt>
+    <dd class="col-sm-9">@Model.App.BirthDate.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Телефон</dt>
+    <dd class="col-sm-9">@Model.App.Phone</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.App.Email</dd>
+
+    <dt class="col-sm-3">Паспорт</dt>
+    <dd class="col-sm-9">@Model.App.PassportSeries @Model.App.PassportNumber</dd>
+    <dt class="col-sm-3">СНИЛС</dt>
+    <dd class="col-sm-9">@Model.App.SnilsNumber</dd>
+
+    <dt class="col-sm-3">Уровень образования</dt>
+    <dd class="col-sm-9">@Model.App.Education?.Name</dd>
+    <dt class="col-sm-3">Учебное заведение</dt>
+    <dd class="col-sm-9">@Model.App.OrganizationName</dd>
+    <dt class="col-sm-3">Документ об образовании</dt>
+    <dd class="col-sm-9">
+        @Model.App.Series @Model.App.Number
+        @if (Model.App.IssueDate.HasValue)
+        {
+            <span> от @Model.App.IssueDate.Value.ToString("dd.MM.yyyy")</span>
+        }
+    </dd>
+    <dt class="col-sm-3">Средний балл</dt>
+    <dd class="col-sm-9">@Model.App.AverageScore?.ToString("0.00")</dd>
+
+    <dt class="col-sm-3">Комментарий</dt>
+    <dd class="col-sm-9">@Model.App.Comment</dd>
+</dl>
+
+<a asp-page="./Applications" class="btn btn-secondary">Назад к заявкам</a>

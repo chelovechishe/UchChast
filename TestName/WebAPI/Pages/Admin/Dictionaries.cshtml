@@ -1,0 +1,264 @@
+﻿@page
+@model WebAPI.Pages.Admin.DictionariesModel
+@{
+    ViewData["Title"] = "Справочники";
+}
+
+<h1>Управление справочниками</h1>
+
+<div class="row">
+    <!-- Группы -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">Группы</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddGroup">
+                    <div class="input-group mb-3">
+                        <input asp-for="NewGroupName" class="form-control" placeholder="Название группы" required />
+                        <input asp-for="NewGroupYear" type="number" class="form-control" placeholder="Год" required style="max-width: 100px;" />
+                        <select asp-for="NewGroupSpecialityId" class="form-select" asp-items="@(new SelectList(Model.Specialities, "Id", "Name"))">
+                            <option value="">-- Выберите специальность --</option>
+                        </select>
+                        <button type="submit" class="btn btn-success">Добавить</button>
+                    </div>
+                </form>
+                <table class="table table-sm">
+                    <thead><tr><th>Название</th><th>Специальность</th><th>Год</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var g in Model.Groups)
+                        {
+                            <tr>
+                                <td>@g.GroupName</td>
+                                <td>@g.Speciality?.Name</td>
+                                <td>@g.Year</td>
+                                <td class="text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-primary"
+                                            data-id="@g.Id" data-name="@g.GroupName" data-year="@g.Year" data-spec="@g.SpecialityId"
+                                            onclick="openEditModal(this, 'editGroupModal', {
+                                        'editGroupId': 'id',
+                                        'editGroupName': 'name',
+                                        'editGroupYear': 'year',
+                                        'editGroupSpecialityId': 'spec'
+                                        })">
+                                        Изменить
+                                    </button>
+                                    <form method="post" asp-page-handler="DeleteGroup" asp-route-id="@g.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Специальности -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">Специальности</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddSpeciality">
+                    <div class="input-group mb-3">
+                        <input asp-for="NewSpecialityCode" class="form-control" placeholder="Код" required style="max-width: 100px;" />
+                        <input asp-for="NewSpecialityName" class="form-control" placeholder="Название" required />
+                        <button type="submit" class="btn btn-success">Добавить</button>
+                    </div>
+                </form>
+                <table class="table table-sm">
+                    <thead><tr><th>Код</th><th>Название</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Specialities)
+                        {
+                            <tr>
+                                <td>@s.Code</td>
+                                <td>@s.Name</td>
+                                <td class ="text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-primary"
+                                            data-id="@s.Id" data-code="@s.Code" data-name="@s.Name"
+                                            onclick="openEditModal(this, 'editSpecialityModal', {
+                                        'editSpecialityId': 'id',
+                                        'editSpecialityCode': 'code',
+                                        'editSpecialityName': 'name'
+                                        })">
+                                        Изменить
+                                    </button>
+                                    <form method="post" asp-page-handler="DeleteSpeciality" asp-route-id="@s.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Приказы -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">Наименования приказов</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddOrder">
+                    <div class="input-group mb-3">
+                        <input asp-for="NewOrderName" class="form-control" placeholder="Название приказа" required />
+                        <button type="submit" class="btn btn-success">Добавить</button>
+                    </div>
+                </form>
+                <table class="table table-sm">
+                    <thead><tr><th>Название</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var o in Model.Orders)
+                        {
+                            <tr>
+                                <td>@o.Name</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary"
+                                            data-id="@o.Id" data-name="@o.Name"
+                                            onclick="openEditModal(this, 'editOrderModal', {
+                                        'editOrderId': 'id',
+                                        'editOrderName': 'name'
+                                        })">
+                                        Изменить
+                                    </button>
+                                    <form method="post" asp-page-handler="DeleteOrder" asp-route-id="@o.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Формы обучения -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">Формы обучения</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddEducationForm">
+                    <div class="input-group mb-3">
+                        <input asp-for="NewEducationFormName" class="form-control" placeholder="Название формы" required />
+                        <button type="submit" class="btn btn-success">Добавить</button>
+                    </div>
+                </form>
+                <table class="table table-sm">
+                    <thead><tr><th>Название</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Model.EducationForms)
+                        {
+                            <tr>
+                                <td>@f.Name</td>
+                                <td>
+                                    <form method="post" asp-page-handler="DeleteEducationForm" asp-route-id="@f.Id" onsubmit="return confirm('Удалить?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для группы -->
+    <div class="modal fade" id="editGroupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="EditGroup">
+                    <div class="modal-header"><h5 class="modal-title">Редактировать группу</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <input type="hidden" asp-for="EditGroupId" id="editGroupId" />
+                        <div class="mb-3"><label>Название</label><input asp-for="EditGroupName" id="editGroupName" class="form-control" /></div>
+                        <div class="mb-3"><label>Год</label><input asp-for="EditGroupYear" id="editGroupYear" type="number" class="form-control" /></div>
+                        <select asp-for="EditGroupSpecialityId" id="editGroupSpecialityId" class="form-control"
+                                asp-items='@(new SelectList(Model.Specialities, "Id", "Name"))'></select>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для специальности -->
+    <div class="modal fade" id="editSpecialityModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="EditSpeciality">
+                    <div class="modal-header"><h5 class="modal-title">Редактировать специальность</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <input type="hidden" asp-for="EditSpecialityId" id="editSpecialityId" />
+                        <div class="mb-3"><label>Код</label><input asp-for="EditSpecialityCode" id="editSpecialityCode" class="form-control" /></div>
+                        <div class="mb-3"><label>Название</label><input asp-for="EditSpecialityName" id="editSpecialityName" class="form-control" /></div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для приказа -->
+    <div class="modal fade" id="editOrderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="EditOrder">
+                    <div class="modal-header"><h5 class="modal-title">Редактировать приказ</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <input type="hidden" asp-for="EditOrderId" id="editOrderId" />
+                        <div class="mb-3"><label>Название</label><input asp-for="EditOrderName" id="editOrderName" class="form-control" /></div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для формы обучения -->
+    <div class="modal fade" id="editEducationFormModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="EditEducationForm">
+                    <div class="modal-header"><h5 class="modal-title">Редактировать форму обучения</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <input type="hidden" asp-for="EditEducationFormId" id="editEducationFormId" />
+                        <div class="mb-3"><label>Название</label><input asp-for="EditEducationFormName" id="editEducationFormName" class="form-control" /></div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    function editGroup(id, name, year, specialityId) {
+        document.getElementById('editGroupId').value = id;
+        document.getElementById('editGroupName').value = name;
+        document.getElementById('editGroupYear').value = year;
+        document.getElementById('editGroupSpecialityId').value = specialityId;
+        new bootstrap.Modal(document.getElementById('editGroupModal')).show();
+    }
+    function editSpeciality(id, code, name) {
+        document.getElementById('editSpecialityId').value = id;
+        document.getElementById('editSpecialityCode').value = code;
+        document.getElementById('editSpecialityName').value = name;
+        new bootstrap.Modal(document.getElementById('editSpecialityModal')).show();
+    }
+    function editOrder(id, name) {
+        document.getElementById('editOrderId').value = id;
+        document.getElementById('editOrderName').value = name;
+        new bootstrap.Modal(document.getElementById('editOrderModal')).show();
+    }
+    function editEducationForm(id, name) {
+        document.getElementById('editEducationFormId').value = id;
+        document.getElementById('editEducationFormName').value = name;
+        new bootstrap.Modal(document.getElementById('editEducationFormModal')).show();
+    }
+</script>

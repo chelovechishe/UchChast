@@ -1,0 +1,366 @@
+﻿@page
+@model WebAPI.Pages.Admin.AcademicModel
+@{
+    ViewData["Title"] = "Учебный процесс";
+}
+
+<h1>Учебный процесс и директор</h1>
+
+<div class="row">
+    <!-- ДИРЕКТОР -->
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <span>Директор</span>
+                <form method="get" class="d-flex gap-2">
+                    <select name="directorSort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="asc" selected="@(Model.DirectorSort == "asc")">Фамилия ↑</option>
+                        <option value="desc" selected="@(Model.DirectorSort == "desc")">Фамилия ↓</option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddDirector">
+                    <div class="input-group mb-3">
+                        <input asp-for="NewDirectorSurname" class="form-control" placeholder="Фамилия" required />
+                        <input asp-for="NewDirectorName" class="form-control" placeholder="Имя" required />
+                        <input asp-for="NewDirectorPatronymic" class="form-control" placeholder="Отчество" />
+                        <button type="submit" class="btn btn-success">Добавить</button>
+                    </div>
+                </form>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr><th>ФИО</th><th>Текущий</th><th style="width:1%"></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model.Directors)
+                            {
+                                <tr>
+                                    <td>@d.Surname @d.Name @d.Patronymic</td>
+                                    <td>@(d.IsCurrent ? "Да" : "Нет")</td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-primary"
+                                                data-id="@d.Id" data-surname="@d.Surname" data-name="@d.Name"
+                                                data-patronymic="@d.Patronymic" data-current="@d.IsCurrent.ToString().ToLower()"
+                                                onclick="openEditModal(this, 'editDirectorModal', {
+                                            'editDirectorId': 'id',
+                                            'editDirectorSurname': 'surname',
+                                            'editDirectorName': 'name',
+                                            'editDirectorPatronymic': 'patronymic'
+                                            }); document.getElementById('editDirectorIsCurrent').checked = this.dataset.current === 'true';">
+                                            Изменить
+                                        </button>
+                                        <form method="post" asp-page-handler="DeleteDirector" asp-route-id="@d.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПРЕДМЕТЫ -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <span>Предметы</span>
+                <form method="get" class="d-flex gap-2">
+                    <select name="subjectSort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="asc" selected="@(Model.SubjectSort == "asc")">Название ↑</option>
+                        <option value="desc" selected="@(Model.SubjectSort == "desc")">Название ↓</option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddSubject">
+                    <div class="input-group mb-3">
+                        <input asp-for="NewSubjectName" class="form-control" placeholder="Название предмета" required />
+                        <button type="submit" class="btn btn-success">Добавить</button>
+                    </div>
+                </form>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr><th>Название</th><th style="width:1%"></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.Subjects)
+                            {
+                                <tr>
+                                    <td>@s.Name</td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-primary"
+                                                data-id="@s.Id" data-name="@s.Name"
+                                                onclick="openEditModal(this, 'editSubjectModal', {
+                                            'editSubjectId': 'id',
+                                            'editSubjectName': 'name'
+                                            })">
+                                            Изменить
+                                        </button>
+                                        <form method="post" asp-page-handler="DeleteSubject" asp-route-id="@s.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <!-- УЧЕБНЫЙ ПЛАН -->
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <span>Учебный план (Syllabus)</span>
+                <form method="get" class="d-flex gap-2">
+                    <select name="syllabusGroupFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">-- Все группы --</option>
+                        @foreach (var g in Model.GroupsList)
+                        {
+                            <option value="@g.Value" selected="@(Model.SelectedSyllabusGroupId?.ToString() == g.Value)">@g.Text</option>
+                        }
+                    </select>
+                    <select name="syllabusSort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="asc" selected="@(Model.SyllabusSort == "asc")">Предмет ↑</option>
+                        <option value="desc" selected="@(Model.SyllabusSort == "desc")">Предмет ↓</option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddSyllabus" class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <select asp-for="NewSyllabusGroupId" class="form-control" asp-items="Model.GroupsList"><option value="">-- Группа --</option></select>
+                    </div>
+                    <div class="col-md-3">
+                        <select asp-for="NewSyllabusSubjectId" class="form-control" asp-items="Model.SubjectsList"><option value="">-- Предмет --</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <input asp-for="NewSyllabusHours" type="number" class="form-control" placeholder="Часы" />
+                    </div>
+                    <div class="col-md-3">
+                        <select asp-for="NewSyllabusFormAttestationId" class="form-control" asp-items="Model.FormAttestationsList"><option value="">-- Аттестация --</option></select>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-success">+</button>
+                    </div>
+                </form>
+                <div style="max-height: 500px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr><th>Группа</th><th>Предмет</th><th>Часы</th><th>Аттестация</th><th style="width:1%"></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.Syllabi)
+                            {
+                                <tr>
+                                    <td>@s.Group?.GroupName</td>
+                                    <td>@s.Subject?.Name</td>
+                                    <td>@s.Hours</td>
+                                    <td>@s.FormAttestation?.Name</td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-primary" onclick="editSyllabus(@s.Id, @s.GroupId, @s.SubjectId, @s.Hours, @s.FormAttestationId)">Изменить</button>
+                                        <form method="post" asp-page-handler="DeleteSyllabus" asp-route-id="@s.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- УСПЕВАЕМОСТЬ -->
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                <span>Успеваемость</span>
+                <form method="get" class="d-flex gap-2">
+                    <select name="attestationGroupFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">-- Все группы --</option>
+                        @foreach (var g in Model.GroupsList)
+                        {
+                            <option value="@g.Value" selected="@(Model.SelectedAttestationGroupId?.ToString() == g.Value)">@g.Text</option>
+                        }
+                    </select>
+                    <select name="attestationSort" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="asc" selected="@(Model.AttestationSort == "asc")">Студент ↑</option>
+                        <option value="desc" selected="@(Model.AttestationSort == "desc")">Студент ↓</option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="AddAttestation" class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <select asp-for="NewAttestationStudentId" class="form-control" asp-items="Model.StudentsList"><option value="">-- Студент --</option></select>
+                    </div>
+                    <div class="col-md-4">
+                        <select asp-for="NewAttestationSyllabusId" class="form-control">
+                            <option value="">-- Учебный план --</option>
+                            @foreach (var s in Model.SyllabiForAttestation)
+                            {
+                                <option value="@s.Id">@s.Group?.GroupName - @s.Subject?.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select asp-for="NewAttestationGradeId" class="form-control" asp-items="Model.GradesList"><option value="">-- Оценка --</option></select>
+                    </div>
+                    <div class="col-md-1"><button type="submit" class="btn btn-success">+</button></div>
+                </form>
+                <div style="max-height: 500px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr><th>Студент</th><th>Предмет</th><th>Группа</th><th>Оценка</th><th style="width:1%"></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Attestations)
+                            {
+                                <tr>
+                                    <td>@a.Student?.Surname @a.Student?.Name</td>
+                                    <td>@a.Syllabus?.Subject?.Name</td>
+                                    <td>@a.Syllabus?.Group?.GroupName</td>
+                                    <td>@a.Grade?.Name</td>
+                                    <td class="text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-primary"
+                                                data-id="@a.Id" data-student="@a.StudentId" data-syllabus="@a.SyllabusId" data-grade="@a.GradeId"
+                                                onclick="openEditModal(this, 'editAttestationModal', {
+                                            'editAttestationId': 'id',
+                                            'editAttestationStudentId': 'student',
+                                            'editAttestationSyllabusId': 'syllabus',
+                                            'editAttestationGradeId': 'grade'
+                                            })">
+                                            Изменить
+                                        </button><form method="post" asp-page-handler="DeleteAttestation" asp-route-id="@a.Id" style="display:inline;" onsubmit="return confirm('Удалить?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальные окна -->
+<div class="modal fade" id="editDirectorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="EditDirector">
+                <div class="modal-header"><h5 class="modal-title">Редактировать директора</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" asp-for="EditDirectorId" id="editDirectorId" />
+                    <div class="mb-3"><label>Фамилия</label><input asp-for="EditDirectorSurname" id="editDirectorSurname" class="form-control" /></div>
+                    <div class="mb-3"><label>Имя</label><input asp-for="EditDirectorName" id="editDirectorName" class="form-control" /></div>
+                    <div class="mb-3"><label>Отчество</label><input asp-for="EditDirectorPatronymic" id="editDirectorPatronymic" class="form-control" /></div>
+                    <div class="form-check mb-3"><input asp-for="EditDirectorIsCurrent" id="editDirectorIsCurrent" class="form-check-input" type="checkbox" /><label class="form-check-label">Текущий</label></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editSubjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="EditSubject">
+                <div class="modal-header"><h5 class="modal-title">Редактировать предмет</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" asp-for="EditSubjectId" id="editSubjectId" />
+                    <div class="mb-3"><label>Название</label><input asp-for="EditSubjectName" id="editSubjectName" class="form-control" /></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editSyllabusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="EditSyllabus">
+                <div class="modal-header"><h5 class="modal-title">Редактировать учебный план</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" asp-for="EditSyllabusId" id="editSyllabusId" />
+                    <div class="mb-3"><label>Группа</label><select asp-for="EditSyllabusGroupId" id="editSyllabusGroupId" class="form-control" asp-items="Model.GroupsList"></select></div>
+                    <div class="mb-3"><label>Предмет</label><select asp-for="EditSyllabusSubjectId" id="editSyllabusSubjectId" class="form-control" asp-items="Model.SubjectsList"></select></div>
+                    <div class="mb-3"><label>Часы</label><input asp-for="EditSyllabusHours" id="editSyllabusHours" type="number" class="form-control" /></div>
+                    <div class="mb-3"><label>Аттестация</label><select asp-for="EditSyllabusFormAttestationId" id="editSyllabusFormAttestationId" class="form-control" asp-items="Model.FormAttestationsList"></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editAttestationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="EditAttestation">
+                <div class="modal-header"><h5 class="modal-title">Редактировать успеваемость</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" asp-for="EditAttestationId" id="editAttestationId" />
+                    <div class="mb-3"><label>Студент</label><select asp-for="EditAttestationStudentId" id="editAttestationStudentId" class="form-control" asp-items="Model.StudentsList"></select></div>
+                    <div class="mb-3">
+                        <label>Учебный план</label>
+                        <select asp-for="EditAttestationSyllabusId" id="editAttestationSyllabusId" class="form-control">
+                            @foreach (var s in Model.SyllabiForAttestation)
+                            {
+                                <option value="@s.Id">@s.Group?.GroupName - @s.Subject?.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3"><label>Оценка</label><select asp-for="EditAttestationGradeId" id="editAttestationGradeId" class="form-control" asp-items="Model.GradesList"></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editDirector(id, surname, name, patronymic, isCurrent) {
+        document.getElementById('editDirectorId').value = id;
+        document.getElementById('editDirectorSurname').value = surname;
+        document.getElementById('editDirectorName').value = name;
+        document.getElementById('editDirectorPatronymic').value = patronymic;
+        document.getElementById('editDirectorIsCurrent').checked = isCurrent;
+        new bootstrap.Modal(document.getElementById('editDirectorModal')).show();
+    }
+    function editSubject(id, name) {
+        document.getElementById('editSubjectId').value = id;
+        document.getElementById('editSubjectName').value = name;
+        new bootstrap.Modal(document.getElementById('editSubjectModal')).show();
+    }
+    function editSyllabus(id, groupId, subjectId, hours, formAttestationId) {
+        document.getElementById('editSyllabusId').value = id;
+        document.getElementById('editSyllabusGroupId').value = groupId;
+        document.getElementById('editSyllabusSubjectId').value = subjectId;
+        document.getElementById('editSyllabusHours').value = hours;
+        document.getElementById('editSyllabusFormAttestationId').value = formAttestationId;
+        new bootstrap.Modal(document.getElementById('editSyllabusModal')).show();
+    }
+    function editAttestation(id, studentId, syllabusId, gradeId) {
+        document.getElementById('editAttestationId').value = id;
+        document.getElementById('editAttestationStudentId').value = studentId;
+        document.getElementById('editAttestationSyllabusId').value = syllabusId;
+        document.getElementById('editAttestationGradeId').value = gradeId;
+        new bootstrap.Modal(document.getElementById('editAttestationModal')).show();
+    }
+</script>

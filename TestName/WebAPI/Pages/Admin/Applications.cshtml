@@ -1,0 +1,84 @@
+﻿@page
+@using Domain.Entities
+@model WebAPI.Pages.Admin.ApplicationsModel
+@{
+    ViewData["Title"] = "Заявки на поступление";
+}
+
+<h1>Заявки на поступление</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Статус</th>
+            <th>ФИО</th>
+            <th>Дата рождения</th>
+            <th>Телефон</th>
+            <th>Образование</th>
+            <th>Ср. балл</th>
+            <th>Группа</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            var bg = row.Status switch
+            {
+                ComplianceStatus.Green => "table-success",
+                ComplianceStatus.Yellow => "table-warning",
+                ComplianceStatus.Red => "table-danger",
+                _ => ""
+            };
+            <tr class="@bg">
+                <td>
+                    @switch (row.Status)
+                    {
+                        case ComplianceStatus.Green:
+                            <span class="badge bg-success">Соответствует</span>
+                            break;
+                        case ComplianceStatus.Yellow:
+
+                            <span class="badge bg-warning text-dark">Проверить</span>
+                            break;
+                        case ComplianceStatus.Red:
+
+                            <span class="badge bg-danger">Отказ</span>
+                            break;
+                    }
+                    @if (row.Issues.Any())
+                    {
+                        <ul class="small mb-0 mt-1">
+                            @foreach (var i in row.Issues)
+                            {
+                                <li>@i</li>
+                            }
+                        </ul>
+                    }
+                </td>
+                <td>@row.App.Surname @row.App.Name @row.App.Patronymic</td>
+                <td>@row.App.BirthDate.ToString("dd.MM.yyyy")</td>
+                <td>@row.App.Phone</td>
+                <td>@row.App.Education?.Name</td>
+                <td>@row.App.AverageScore?.ToString("0.00")</td>
+                <td>
+                    <a asp-page="./ApplicationDetails" asp-route-id="@row.App.Id" class="btn btn-sm btn-outline-secondary">Просмотр</a>
+                    @if (row.App.Status == ApplicationStatus.Pending)
+                    {
+                        <form method="post" asp-page-handler="Approve" asp-route-id="@row.App.Id" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-success">Принять</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reject" asp-route-id="@row.App.Id" style="display:inline;">
+                            <input type="hidden" name="reason" value="Не соответствует требованиям" />
+                            <button type="submit" class="btn btn-sm btn-danger">Отклонить</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted">@row.App.Status</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

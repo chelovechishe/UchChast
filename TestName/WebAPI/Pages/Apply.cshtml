@@ -1,0 +1,59 @@
+﻿@page
+@model WebAPI.Pages.ApplyModel
+@{
+    ViewData["Title"] = "Заявка на поступление";
+}
+
+<h1>Заявка на поступление</h1>
+<p class="text-muted">Заполните форму. Мы свяжемся с вами.</p>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <fieldset>
+        <legend>Личные данные</legend>
+        <div class="form-row">
+            <div class="form-group"><label asp-for="Application.Surname"></label><input asp-for="Application.Surname" class="form-control" /><span asp-validation-for="Application.Surname" class="text-danger"></span></div>
+            <div class="form-group"><label asp-for="Application.Name"></label><input asp-for="Application.Name" class="form-control" /><span asp-validation-for="Application.Name" class="text-danger"></span></div>
+            <div class="form-group"><label asp-for="Application.Patronymic"></label><input asp-for="Application.Patronymic" class="form-control" /><span asp-validation-for="Application.Patronymic" class="text-danger"></span></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label asp-for="Application.BirthDate"></label><input asp-for="Application.BirthDate" type="date" class="form-control" /></div>
+            <div class="form-group"><label asp-for="Application.Phone"></label><input asp-for="Application.Phone" class="form-control" /></div>
+            <div class="form-group"><label asp-for="Application.Email"></label><input asp-for="Application.Email" class="form-control" /></div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Документы</legend>
+        <div class="form-row">
+            <div class="form-group"><label asp-for="Application.PassportSeries"></label><input asp-for="Application.PassportSeries" class="form-control" maxlength="4" /></div>
+            <div class="form-group"><label asp-for="Application.PassportNumber"></label><input asp-for="Application.PassportNumber" class="form-control" maxlength="6" /></div>
+            <div class="form-group"><label asp-for="Application.SnilsNumber"></label><input asp-for="Application.SnilsNumber" class="form-control" /></div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Образование</legend>
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Application.EducationId">Уровень образования</label>
+                <select asp-for="Application.EducationId" class="form-control" asp-items="Model.EducationList"><option value="">-- Выберите --</option></select>
+            </div>
+            <div class="form-group"><label asp-for="Application.AverageScore"></label><input asp-for="Application.AverageScore" type="number" step="0.01" min="0" max="5" class="form-control" /></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label asp-for="Application.OrganizationName"></label><input asp-for="Application.OrganizationName" class="form-control" /></div>
+            <div class="form-group"><label asp-for="Application.Series"></label><input asp-for="Application.Series" class="form-control" /></div>
+            <div class="form-group"><label asp-for="Application.Number"></label><input asp-for="Application.Number" class="form-control" /></div>
+            <div class="form-group"><label asp-for="Application.IssueDate"></label><input asp-for="Application.IssueDate" type="date" class="form-control" /></div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Дополнительно</legend>
+        <div class="form-group"><label asp-for="Application.Comment"></label><textarea asp-for="Application.Comment" class="form-control" rows="3"></textarea></div>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary">Отправить заявку</button>
+</form>

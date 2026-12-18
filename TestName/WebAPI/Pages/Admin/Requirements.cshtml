@@ -1,0 +1,38 @@
+﻿@page
+@model WebAPI.Pages.Admin.RequirementsModel
+@{
+    ViewData["Title"] = "Требования к поступлению";
+}
+
+<h1>Минимальные требования</h1>
+
+<form method="post">
+    <div class="form-group">
+        <label asp-for="Requirement.MinAverageScore">Минимальный средний балл</label>
+        <input asp-for="Requirement.MinAverageScore" type="number" step="0.01" min="0" max="5" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Requirement.MinEducationId">Минимальный уровень образования</label>
+        <select asp-for="Requirement.MinEducationId" class="form-control" asp-items="Model.EducationList">
+            <option value="">-- Любое --</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label asp-for="Requirement.MinBirthDate">Не младше даты</label>
+        <input asp-for="Requirement.MinBirthDate" type="date" class="form-control" />
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="Requirement.RequirePassport" class="form-check-input" />
+        <label class="form-check-label">Требовать паспорт</label>
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="Requirement.RequireSnils" class="form-check-input" />
+        <label class="form-check-label">Требовать СНИЛС</label>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Requirement.RequireEducationDoc" class="form-check-input" />
+        <label class="form-check-label">Требовать документ об образовании</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+</form>

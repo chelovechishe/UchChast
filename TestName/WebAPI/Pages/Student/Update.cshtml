@@ -1,0 +1,847 @@
+﻿@page
+@model WebAPI.Pages.Student.UpdateModel
+
+@{
+    ViewData["Title"] = "Редактирование студента";
+}
+
+<h1>Редактирование студента</h1>
+@if (TempData["Warning"] != null)
+{
+    <div class="alert alert-warning">@TempData["Warning"]</div>
+}
+<hr />
+
+<div class="checkout-container">
+    <form class="checkout-form" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block");"></div>
+
+        <!-- Скрытое поле для ID -->
+        <input type="hidden" asp-for="Student.Id" />
+
+        <!-- Блок 1: Личные данные -->
+        <fieldset>
+            <legend>Личные данные</legend>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Surname">Фамилия</label>
+                    <input asp-for="Student.Surname" class="form-control" id="surnameInput" />
+                    <span asp-validation-for="Student.Surname" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Name">Имя</label>
+                    <input asp-for="Student.Name" class="form-control" />
+                    <span asp-validation-for="Student.Name" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Patronymic">Отчество</label>
+                    <input asp-for="Student.Patronymic" class="form-control" />
+                    <span asp-validation-for="Student.Patronymic" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.BirthDate">Дата рождения</label>
+                    <input asp-for="Student.BirthDate" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                    <span asp-validation-for="Student.BirthDate" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Snils.BirthPlace">Место рождения</label>
+                    <input asp-for="Student.Snils.BirthPlace" class="form-control" placeholder="г. Москва" />
+                    <span asp-validation-for="Student.Snils.BirthPlace" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Snils.Sex">Пол</label>
+                    <select asp-for="Student.Snils.Sex" class="form-control">
+                        <option value="">-- Выберите --</option>
+                        <option value="М">Мужской</option>
+                        <option value="Ж">Женский</option>
+                    </select>
+                    <span asp-validation-for="Student.Snils.Sex" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Snils.Number">СНИЛС</label>
+                    <input asp-for="Student.Snils.Number" class="form-control" placeholder="000-000-000 00" />
+                    <span asp-validation-for="Student.Snils.Number" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="billing-checkbox" style="margin-top: 15px;">
+                <input asp-for="IsSurnameDeclinable" type="checkbox" />
+                <label asp-for="IsSurnameDeclinable">Фамилия склоняется (снимите галочку для фамилий типа "Черных", "Добош")</label>
+            </div>
+        </fieldset>
+
+        <!-- Блок 2: Паспортные данные -->
+        <fieldset>
+            <legend>Паспортные данные</legend>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Passport.Series">Серия</label>
+                    <input asp-for="Student.Passport.Series" class="form-control" placeholder="0000" />
+                    <span asp-validation-for="Student.Passport.Series" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Passport.Number">Номер</label>
+                    <input asp-for="Student.Passport.Number" class="form-control" placeholder="000000" />
+                    <span asp-validation-for="Student.Passport.Number" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Student.Passport.WhoIssued">Кем выдан</label>
+                <input asp-for="Student.Passport.WhoIssued" class="form-control" />
+                <span asp-validation-for="Student.Passport.WhoIssued" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Passport.IssueDate">Дата выдачи</label>
+                    <input asp-for="Student.Passport.IssueDate" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                    <span asp-validation-for="Student.Passport.IssueDate" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Passport.Code">Код подразделения</label>
+                    <input asp-for="Student.Passport.Code" class="form-control" placeholder="000-000" />
+                    <span asp-validation-for="Student.Passport.Code" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group position-relative">
+                <label>Адрес регистрации</label>
+                <input asp-for="Student.RegistrationAddress" id="addressInput" class="form-control" autocomplete="off" />
+                <div id="suggestionsBox" class="list-group position-absolute" style="z-index:1000; width:100%;"></div>
+                <input type="hidden" id="postalCodeInput" />
+            </div>
+            <div class="form-group">
+                <label asp-for="Student.ActualAddress">Адрес проживания</label>
+                <input asp-for="Student.ActualAddress" class="form-control" id="actualAddress" />
+                <span asp-validation-for="Student.ActualAddress" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input type="checkbox" id="sameAddress" class="form-check-input" />
+                <label class="form-check-label" for="sameAddress">Адрес проживания совпадает с адресом регистрации</label>
+            </div>
+        </fieldset>
+
+        <!-- Блок 3: Контакты и Образование -->
+        <fieldset>
+            <legend>Контакты и Образование</legend>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Phone">Телефон</label>
+                    <input asp-for="Student.Phone" class="form-control" />
+                </div>
+                <div class="form-group" style="flex:2;">
+                    <label asp-for="Student.Email">Email</label>
+                    <input asp-for="Student.Email" class="form-control" id="emailInput" />
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>&nbsp;</label>
+                    <select id="emailDomain" class="form-control" onchange="appendEmailDomain()">
+                        <option value="">-- Домен --</option>
+                        <option value="yandex.ru">yandex.ru</option>
+                        <option value="gmail.com">gmail.com</option>
+                        <option value="mail.ru">mail.ru</option>
+                        <option value="outlook.com">outlook.com</option>
+                        <option value="list.ru">list.ru</option>
+                        <option value="bk.ru">bk.ru</option>
+                        <option value="inbox.ru">inbox.ru</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Выбор уровня образования -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.EducationId">Уровень образования (База)</label>
+                    <select asp-for="Student.EducationId" class="form-control" id="educationSelect" asp-items="ViewBag.EducationId">
+                        <option value="">-- Выберите --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Блок аттестата -->
+            <div id="attestatBlock" style="display:none;">
+                <div class="form-group">
+                    <label asp-for="Student.Document.OrganizationName">Наименование учебного заведения (Аттестат)</label>
+                    <input asp-for="Student.Document.OrganizationName" class="form-control" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Student.Document.Series">Серия аттестата</label>
+                        <input asp-for="Student.Document.Series" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Student.Document.Number">Номер аттестата</label>
+                        <input asp-for="Student.Document.Number" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Student.Document.IssueDate">Дата выдачи аттестата</label>
+                        <input asp-for="Student.Document.IssueDate" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Document.AverageScore">Средний балл аттестата</label>
+                    <div class="form-row">
+                        <div class="form-group"><label>Кол-во 5</label><input type="number" id="c5" class="form-control" oninput="calcAvg()" /></div>
+                        <div class="form-group"><label>Кол-во 4</label><input type="number" id="c4" class="form-control" oninput="calcAvg()" /></div>
+                        <div class="form-group"><label>Кол-во 3</label><input type="number" id="c3" class="form-control" oninput="calcAvg()" /></div>
+                        <div class="form-group"><label>Кол-во 2</label><input type="number" id="c2" class="form-control" oninput="calcAvg()" /></div>
+                    </div>
+                    <input asp-for="Student.Document.AverageScore" type="number" step="0.01" min="0" max="5" class="form-control" />
+                </div>
+            </div>
+
+            <!-- Блок диплома СПО -->
+            <div id="diplomaSpoBlock" style="display:none;">
+                <div class="form-group">
+                    <label asp-for="Student.DiplomaSPO.OrganizationName">Наименование учебного заведения (Диплом СПО)</label>
+                    <input asp-for="Student.DiplomaSPO.OrganizationName" class="form-control" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Student.DiplomaSPO.Series">Серия диплома</label>
+                        <input asp-for="Student.DiplomaSPO.Series" class="form-control" maxlength="20" />
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Student.DiplomaSPO.Number">Номер диплома</label>
+                        <input asp-for="Student.DiplomaSPO.Number" class="form-control" maxlength="30" />
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Student.DiplomaSPO.IssueDate">Дата выдачи</label>
+                        <input asp-for="Student.DiplomaSPO.IssueDate" type="date" class="form-control"
+                               min="@(Model.Student.BirthDate.AddYears(16).ToString("yyyy-MM-dd"))"
+                               max="2101-12-31" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.DiplomaSPO.Qualification">Квалификация</label>
+                    <input asp-for="Student.DiplomaSPO.Qualification" class="form-control" maxlength="200" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.ContractNumber">№ договора</label>
+                    <input asp-for="Student.ContractNumber" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.ContractDate">Дата договора</label>
+                    <input asp-for="Student.ContractDate" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.EducationFormId">Форма обучения</label>
+                    <select asp-for="Student.EducationFormId" class="form-control" asp-items="ViewBag.EducationFormId">
+                        <option value="">-- Выберите --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.GroupId">Группа</label>
+                    <select asp-for="Student.GroupId" class="form-control" asp-items="ViewBag.GroupId">
+                        <option value="">-- Выберите --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Специальность</label>
+                    <input id="specialityInfo" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Основа образования</label>
+                    <input id="educationBaseInfo" class="form-control" readonly />
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Блок 4: Склонения ФИО -->
+        <fieldset>
+            <legend>Склонения ФИО по падежам</legend>
+            <p style="color: #666; font-size: 0.9rem;">Эти данные используются в приказах и печатных формах. При необходимости отредактируйте вручную.</p>
+
+            @if (Model.EditableDeclensions != null && Model.EditableDeclensions.Any())
+            {
+                <div style="overflow-x: auto;">
+                    <table class="table table-bordered table-sm">
+                        <thead>
+                            <tr>
+                                <th>Часть имени</th>
+                                <th>Именительный</th>
+                                <th>Родительный</th>
+                                <th>Дательный</th>
+                                <th>Винительный</th>
+                                <th>Творительный</th>
+                                <th>Предложный</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.EditableDeclensions.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" asp-for="EditableDeclensions[@i].PartOfName" />
+                                        <input type="hidden" asp-for="EditableDeclensions[@i].Id" />
+                                        <input type="hidden" asp-for="EditableDeclensions[@i].StudentId" />
+                                        @(Model.EditableDeclensions[i].PartOfName == "Surname" ? "Фамилия" : Model.EditableDeclensions[i].PartOfName == "Name" ? "Имя" : "Отчество")
+                                    </td>
+                                    <td><input asp-for="EditableDeclensions[@i].Nominative" class="form-control form-control-sm" /></td>
+                                    <td><input asp-for="EditableDeclensions[@i].Genitive" class="form-control form-control-sm" /></td>
+                                    <td><input asp-for="EditableDeclensions[@i].Dative" class="form-control form-control-sm" /></td>
+                                    <td><input asp-for="EditableDeclensions[@i].Accusative" class="form-control form-control-sm" /></td>
+                                    <td><input asp-for="EditableDeclensions[@i].Instrumental" class="form-control form-control-sm" /></td>
+                                    <td><input asp-for="EditableDeclensions[@i].Prepositional" class="form-control form-control-sm" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </fieldset>
+
+        <fieldset>
+            <legend>Итоговые данные (Диплом и ВКР)</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Total.DiplomaWork.Theme">Тема ВКР</label>
+                    <input asp-for="Student.Total.DiplomaWork.Theme" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.DiplomaWork.GradeId">Оценка за ВКР</label>
+                    <select asp-for="Student.Total.DiplomaWork.GradeId" class="form-control" asp-items="ViewBag.Grades">
+                        <option value="">-- Выберите --</option>
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Диплом</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Total.Diploma.RegistrationNumber">Регистрационный номер</label>
+                    <input asp-for="Student.Total.Diploma.RegistrationNumber" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.Diploma.IsuueDate">Дата выдачи</label>
+                    <input asp-for="Student.Total.Diploma.IsuueDate" type="date" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>С отличием</label>
+                    <div class="form-check">
+                        <!-- Скрытое поле со значением false, чтобы при снятой галочке отправлялся false, а не null -->
+                        <input type="hidden" name="Student.Total.Diploma.IsRed" value="false" />
+                        <input type="checkbox" id="IsRed" name="Student.Total.Diploma.IsRed" value="true"
+                               class="form-check-input"
+                               @(Model.Student.Total?.Diploma?.IsRed == true ? "checked" : "") />
+                        <label class="form-check-label" for="IsRed">Да</label>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Демонстрационный экзамен</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Total.DemonstrationExam.Date">Дата сдачи</label>
+                    <input asp-for="Student.Total.DemonstrationExam.Date" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.DemonstrationExam.GradeId">Оценка</label>
+                    <select asp-for="Student.Total.DemonstrationExam.GradeId" class="form-control" asp-items="ViewBag.Grades">
+                        <option value="">-- Выберите --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.DemonstrationExam.ProtocolDate">Дата протокола</label>
+                    <input asp-for="Student.Total.DemonstrationExam.ProtocolDate" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.DemonstrationExam.ProtocolNumber">№ протокола</label>
+                    <input asp-for="Student.Total.DemonstrationExam.ProtocolNumber" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.DemonstrationExam.Qualification">Квалификация</label>
+                    <input asp-for="Student.Total.DemonstrationExam.Qualification" class="form-control" />
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Протокол ВКР</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Student.Total.DiplomaWork.ProtocolDate">Дата протокола</label>
+                    <input asp-for="Student.Total.DiplomaWork.ProtocolDate" type="date" class="form-control" min="1900-01-01" max="2101-12-31" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="Student.Total.DiplomaWork.ProtocolNumber">№ протокола</label>
+                    <input asp-for="Student.Total.DiplomaWork.ProtocolNumber" class="form-control" />
+                </div>
+            </div>
+        </fieldset>
+        
+        <fieldset>
+            <legend>Движение по курсам (Приказы)</legend>
+            <div id="movements-container">
+                @for (int i = 0; i < Model.NewMovements.Count; i++)
+                {
+                    <div class="form-row mb-2 movement-row">
+                        <div class="form-group">
+                            <input name="NewMovements[@i].Course" value="@Model.NewMovements[i].Course" class="form-control" placeholder="Курс" />
+                        </div>
+                        <div class="form-group">
+                            <input name="NewMovements[@i].MoveNumber" value="@Model.NewMovements[i].MoveNumber" type="number" class="form-control" placeholder="№ приказа" />
+                        </div>
+                        <div class="form-group">
+                            <input name="NewMovements[@i].MoveDate" value="@Model.NewMovements[i].MoveDate.ToString("yyyy-MM-dd")" type="date" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <select name="NewMovements[@i].OrderId" class="form-control">
+                                <option value="">-- Выберите приказ --</option>
+                                @foreach (var o in (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Orders)
+                                {
+                                    <option value="@o.Value" selected="@(o.Value == Model.NewMovements[i].OrderId.ToString())">@o.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.movement-row').remove()">X</button>
+                    </div>
+                }
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addMovementRow(@Model.NewMovements.Count)">Добавить приказ</button>
+        </fieldset>
+        
+        <!-- Блок: Сканы документов -->
+        <fieldset>
+            <legend>Сканы документов</legend>
+
+            @{
+                var docs = Model.Student.AdditionalDocs;
+            }
+
+            <p><strong>Уже загружено:</strong></p>
+            <div class="mb-3">
+                @if (docs != null && !string.IsNullOrEmpty(docs.PassScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Паспорт:
+                        @if (docs.PassScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.PassScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.PassScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.SnilsScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        СНИЛС:
+                        @if (docs.SnilsScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.SnilsScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.SnilsScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.EdDocScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Аттестат:
+                        @if (docs.EdDocScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.EdDocScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.EdDocScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.ContractScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Договор:
+                        @if (docs.ContractScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.ContractScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.ContractScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.PhotoScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Фото:
+                        @if (docs.PhotoScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.PhotoScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.PhotoScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.Spravka086yScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Справка 086у:
+                        @if (docs.Spravka086yScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.Spravka086yScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.Spravka086yScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.MillDocScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Приписное:
+                        @if (docs.MillDocScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.MillDocScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.MillDocScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+                @if (docs != null && !string.IsNullOrEmpty(docs.ApplicationScanPath))
+                {
+                    <span class="badge bg-info text-dark me-1">
+                        Заявление:
+                        @if (docs.ApplicationScanPath.StartsWith("http"))
+                        {
+                            <a href="@docs.ApplicationScanPath" target="_blank">Ссылка</a>
+                        }
+                        else
+                        {
+
+                            <a href="~/@docs.ApplicationScanPath" target="_blank">Файл</a>
+                        }
+                    </span>
+                }
+            </div>
+
+            <p><strong>Загрузить/заменить (файл или ссылка):</strong></p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Паспорт</label>
+                    <input type="file" asp-for="PassScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="PassScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                    <label>СНИЛС</label>
+                    <input type="file" asp-for="SnilsScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="SnilsScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Аттестат</label>
+                    <input type="file" asp-for="EdDocScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="EdDocScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                    <label>Договор</label>
+                    <input type="file" asp-for="ContractScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="ContractScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Фото 3х4</label>
+                    <input type="file" asp-for="PhotoScan" class="form-control" accept=".jpg,.jpeg,.png" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="PhotoScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                    <label>Справка 086у</label>
+                    <input type="file" asp-for="Spravka086yScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="Spravka086yScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Приписное</label>
+                    <input type="file" asp-for="MillDocScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="MillDocScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                    <label>Заявление о зачислении</label>
+                    <input type="file" asp-for="ApplicationScan" class="form-control" accept=".pdf" />
+                    <label class="mt-2">Или ссылка на облако</label>
+                    <input type="text" name="ApplicationScanUrl" class="form-control" placeholder="https://..." />
+                </div>
+            </div>
+            <div id="loadingIndicator" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; text-align:center; padding-top:20%; color:white; font-size:24px;">
+                Загрузка файлов, пожалуйста, подождите...
+            </div>
+        </fieldset>
+
+        <div class="form-row mt-4">
+            <button type="submit" class="submit-btn">Сохранить изменения</button>
+            <a asp-page="./Index" class="btn btn-secondary" style="padding: 15px; font-size: 1.2rem; border-radius: 5px; text-align: center;">Отмена</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://unpkg.com/imask"></script>
+    <script>
+        document.getElementById('addressInput').addEventListener('input', async function () {
+            const query = this.value;
+            if (query.length < 3) { document.getElementById('suggestionsBox').innerHTML = ''; return; }
+
+            const resp = await fetch(`?handler=SuggestAddress&query=${encodeURIComponent(query)}`);
+            const data = await resp.json();
+            const box = document.getElementById('suggestionsBox');
+            box.innerHTML = '';
+            (data.suggestions || []).forEach(s => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'list-group-item list-group-item-action';
+                item.textContent = s.value;
+                item.onclick = async () => {
+                    document.getElementById('addressInput').value = s.value;
+                    box.innerHTML = '';
+                    // Получаем индекс
+                    const cleanResp = await fetch(`?handler=CleanAddress&address=${encodeURIComponent(s.value)}`);
+                    const cleanData = await cleanResp.json();
+                    if (cleanData.postalCode) {
+                        document.getElementById('postalCodeInput').value = cleanData.postalCode;
+                        alert('Индекс: ' + cleanData.postalCode); // или записывай в скрытое поле
+                    }
+                };
+                box.appendChild(item);
+            });
+        });
+    </script>
+    <script>
+        let movementIndex = @Model.NewMovements.Count;
+        function addMovementRow() {
+            const container = document.getElementById('movements-container');
+            const row = document.createElement('div');
+            row.className = 'form-row mb-2 movement-row';
+                
+            let orderOptions = '<option value="">-- Выберите приказ --</option>';
+            @if (ViewBag.Orders != null)
+            {
+                foreach (var order in (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Orders)
+                {
+                    @:orderOptions += '<option value="@order.Value">@order.Text</option>';
+                }
+            }
+
+            row.innerHTML = `
+                <div class="form-group">
+                    <input name="NewMovements[${movementIndex}].Course" class="form-control" placeholder="Курс" />
+                </div>
+                <div class="form-group">
+                    <input name="NewMovements[${movementIndex}].MoveNumber" type="number" class="form-control" placeholder="№ приказа" />
+                </div>
+                <div class="form-group">
+                    <input name="NewMovements[${movementIndex}].MoveDate" type="date" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <select name="NewMovements[${movementIndex}].OrderId" class="form-control">
+                        ${orderOptions}
+                    </select>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.movement-row').remove()">X</button>
+            `;
+            container.appendChild(row);
+            movementIndex++;
+        }
+
+        function appendEmailDomain() {
+            const emailInput = document.getElementById('emailInput');
+            const domain = document.getElementById('emailDomain').value;
+            if (!domain) return;
+            const atIndex = emailInput.value.indexOf('@@');
+            const localPart = atIndex >= 0 ? emailInput.value.substring(0, atIndex) : emailInput.value;
+            emailInput.value = localPart + '@@' + domain;
+        }
+
+        function calcAvg() {
+            const c5 = parseFloat(document.getElementById('c5').value) || 0;
+            const c4 = parseFloat(document.getElementById('c4').value) || 0;
+            const c3 = parseFloat(document.getElementById('c3').value) || 0;
+            const c2 = parseFloat(document.getElementById('c2').value) || 0;
+            const total = c5 + c4 + c3 + c2;
+            if (total > 0) {
+                const avg = ((5 * c5) + (4 * c4) + (3 * c3) + (2 * c2)) / total;
+                document.querySelector('[name="Student.Document.AverageScore"]').value = avg.toFixed(2);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const eduSelect = document.getElementById('educationSelect');
+            const attestatBlock = document.getElementById('attestatBlock');
+            const diplomaBlock = document.getElementById('diplomaSpoBlock');
+
+            function toggleBlocks() {
+                const selectedText = eduSelect.options[eduSelect.selectedIndex]?.text || '';
+                if (selectedText.includes('профессиональное')) {
+                    attestatBlock.style.display = 'none';
+                    diplomaBlock.style.display = 'block';
+                } else if (selectedText.includes('общее')) {
+                    attestatBlock.style.display = 'block';
+                    diplomaBlock.style.display = 'none';
+                } else {
+                    attestatBlock.style.display = 'none';
+                    diplomaBlock.style.display = 'none';
+                }
+            }
+            eduSelect.addEventListener('change', toggleBlocks);
+            toggleBlocks();
+
+            const regAddr = document.querySelector('[name="Student.RegistrationAddress"]');
+            const actAddr = document.getElementById('actualAddress');
+            const sameCheck = document.getElementById('sameAddress');
+
+            if (regAddr && actAddr && sameCheck) {
+                if (regAddr.value && actAddr.value && regAddr.value.trim() === actAddr.value.trim()) {
+                    sameCheck.checked = true;
+                    actAddr.readOnly = true;
+                }
+
+                sameCheck.addEventListener('change', function () {
+                    if (this.checked) { actAddr.value = regAddr.value; actAddr.readOnly = true; }
+                    else { actAddr.readOnly = false; }
+                });
+                regAddr.addEventListener('input', function () {
+                    if (sameCheck.checked) actAddr.value = regAddr.value;
+                });
+            }
+
+            // Маска для СНИЛС
+            var snilsInput = document.querySelector('[name="Student.Snils.Number"]');
+            if (snilsInput) {
+                IMask(snilsInput, { mask: '000-000-000 00', lazy: true });
+            }
+
+            // Маска для серии паспорта
+            var passportSeries = document.querySelector('[name="Student.Passport.Series"]');
+            if (passportSeries) {
+                IMask(passportSeries, { mask: '0000' });
+            }
+
+            // Маска для номера паспорта
+            var passportNumber = document.querySelector('[name="Student.Passport.Number"]');
+            if (passportNumber) {
+                IMask(passportNumber, { mask: '000000' });
+            }
+
+            // Маска для кода подразделения
+            var passportCode = document.querySelector('[name="Student.Passport.Code"]');
+            if (passportCode) {
+                IMask(passportCode, { mask: '000-000' });
+            }
+
+            // Маска для серии аттестата
+            var docSeries = document.querySelector('[name="Student.Document.Series"]');
+            if (docSeries) IMask(docSeries, { mask: /^[А-Яа-яЁёA-Za-z0-9\-]*$/ });
+
+            // Маска для номера аттестата
+            var docNumber = document.querySelector('[name="Student.Document.Number"]');
+            if (docNumber) IMask(docNumber, { mask: /^[А-Яа-яЁёA-Za-z0-9\-]*$/ });
+
+            // Маска для телефона
+            var phoneInput = document.querySelector('[name="Student.Phone"]');
+            if (phoneInput) {
+                IMask(phoneInput, { mask: '+{7} (000) 000-00-00', lazy: true });
+            }
+
+             var errorBlock = document.querySelector('.validation-summary-errors');
+            if (errorBlock && errorBlock.textContent.trim().length > 0) {
+                var loader = document.getElementById('loadingIndicator');
+                if (loader) loader.style.display = 'none';
+            }
+
+            document.querySelector('form').addEventListener('submit', function(e) {
+                var hasFiles = false;
+                this.querySelectorAll('input[type="file"]').forEach(function(input) {
+                    if (input.files && input.files.length > 0) {
+                        hasFiles = true;
+                    }
+                });
+
+                if (!hasFiles) return;
+
+                var clickedButton = e.submitter;
+                if (clickedButton && clickedButton.getAttribute('asp-page-handler') === 'Generate') {
+                    return;
+                }
+
+                document.getElementById('loadingIndicator').style.display = 'block';
+            });
+
+            const emailInput = document.getElementById('emailInput');
+            if (!emailInput) return;
+            emailInput.addEventListener('input', function() {
+                const domainSelect = document.getElementById('emailDomain');
+                const domain = domainSelect.value;
+                if (!domain) return;
+                const atIndex = this.value.indexOf('@@');
+                if (atIndex >= 0) {
+                    const currentDomain = this.value.substring(atIndex + 1);
+                    if (currentDomain !== domain) {
+                        // Пользователь ввёл свой домен — сбрасываем селект
+                        domainSelect.value = '';
+                    }
+                }
+            });
+        });
+    </script>
+    <script>
+        document.getElementById('Student_GroupId').addEventListener('change', async function () {
+            const groupId = this.value;
+            if (!groupId) { document.getElementById('specialityInfo').value = ''; return; }
+            const resp = await fetch(`?handler=GroupInfo&groupId=${groupId}`);
+            const data = await resp.json();
+            document.getElementById('specialityInfo').value = data.speciality;
+            document.getElementById('educationBaseInfo').value = data.educationBase;
+        });
+    </script>
+}
